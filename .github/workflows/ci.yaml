@@ -329,12 +329,12 @@ jobs:
         run: npm ci
       - name: Publish
         run: npm publish
-      - name: Setup release body
-        run: sed -n '/\[${{ github.ref_name }}\]/,/^$/{//!p}' CHANGELOG.md >release-body.txt
       - name: Create release
-        uses: ncipollo/release-action@v1
-        with:
-          name: Release ${{ github.ref_name }}
-          bodyFile: release-body.txt
+        run: |
+          sed -n '/\['"${GITHUB_REF_NAME//./[.]}"']/,/^$/{//!p;}' CHANGELOG.md |
+            gh release create "$GITHUB_REF_NAME" --verify-tag \
+              --title "Release $GITHUB_REF_NAME" --notes-file -
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Push major version tag
         run: git push origin --force "HEAD:refs/tags/${GITHUB_REF_NAME%%.*}"
